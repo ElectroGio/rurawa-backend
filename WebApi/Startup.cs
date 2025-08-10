@@ -1,95 +1,139 @@
 ﻿using Application.Behaviors;
-
-using Domain.Abstractions;
-
 using FluentValidation;
-
 using Infrastructure;
-using Infrastructure.Repositories;
-
 using MediatR;
-
-using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-
-using System.Data;
-
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.IdentityModel.Tokens;
 using WebApi.Middleware;
 
-namespace WebApi
+namespace WebApi;
+
+public class Startup(IConfiguration configuration)
 {
-    public class Startup(IConfiguration configuration)
+    private IConfiguration Configuration { get; } = configuration;
+
+    public void ConfigureServices(IServiceCollection services)
     {
-        public IConfiguration Configuration { get; } = configuration;
+        services.AddRouting(options => { options.LowercaseUrls = true; });
 
-        public void ConfigureServices(IServiceCollection services)
+        services.AddCors(options =>
         {
-            var presentationAssembly = typeof(Presentation.AssemblyReference).Assembly;
+            options.AddPolicy("AllowAll", policy => { policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); });
+        });
 
-            services.AddControllers().AddApplicationPart(presentationAssembly);
+        var presentationAssembly = typeof(Presentation.AssemblyReference).Assembly;
+        services.AddControllers().AddApplicationPart(presentationAssembly).AddJsonOptions(options => 
+            // Enable case-insensitive property matching in JSONs
+            options.JsonSerializerOptions.PropertyNameCaseInsensitive  = true);
+        services.AddMvc(options => { options.SuppressAsyncSuffixInActionNames = false; });
 
-            var applicationAssembly = typeof(Application.AssemblyReference).Assembly;
+        var applicationAssembly = typeof(Application.AssemblyReference).Assembly;
+        services.AddMediatR(applicationAssembly);
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddValidatorsFromAssembly(applicationAssembly);
 
-            services.AddMediatR(applicationAssembly);
+        services.AddInfrastructure(Configuration);
 
-            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-
-            services.AddValidatorsFromAssembly(applicationAssembly);
-            services.AddSwaggerGen(c =>
+        services.AddAuthentication(options =>
             {
-                var presentationDocumentationFile = $"{presentationAssembly.GetName().Name}.xml";
-
-                var presentationDocumentationFilePath =
-                    Path.Combine(AppContext.BaseDirectory, presentationDocumentationFile);
-
-                c.IncludeXmlComments(presentationDocumentationFilePath);
-
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Web", Version = "v1" });
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.Authority =
+                    $"https://cognito-idp.{Configuration["Cognito:Region"]}.amazonaws.com/{Configuration["Cognito:UserPoolId"]}";
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer =
+                        $"https://cognito-idp.{Configuration["Cognito:Region"]}.amazonaws.com/{Configuration["Cognito:UserPoolId"]}",
+                    ValidateAudience = false,
+                    // ValidAudience = Configuration["Cognito:ClientId"],
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    // IssuerSigningKeyResolver = (s, securityToken, identifier, parameters) =>
+                    // {
+                    //     var json = new WebClient().DownloadString(parameters.ValidIssuer + "/.well-known/jwks.json");
+                    //     var keys = JsonConvert.DeserializeObject<JsonWebKeySet>(json).Keys;
+                    //     return (IEnumerable<SecurityKey>)keys;
+                    // },
+                };
             });
 
-            services.AddDbContext<ApplicationDbContext>(builder =>
-            builder.UseSqlServer(Configuration.GetConnectionString("SQLConnection")));
-
-            services.AddScoped<IPermissionRepository, PermissionRepository>();
-            services.AddScoped<IPermissionTypeRepository, PermissionTypeRepository>();
-            
-            services.AddScoped<IUnitOfWork>(
-                factory => factory.GetRequiredService<ApplicationDbContext>()
-                );
-
-            services.AddScoped<IDbConnection>(
-                factory => factory.GetRequiredService<ApplicationDbContext>().Database.GetDbConnection()
-                );
-
-            services.AddTransient<ExceptionHandlingMiddleware>();
-
-            services.AddMvc(options =>
-            {
-                options.SuppressAsyncSuffixInActionNames = false;
-            });
-        }
-
-
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        services.AddSwaggerGen(options =>
         {
-            if (env.IsDevelopment())
+            var presentationDocumentationFile = $"{presentationAssembly.GetName().Name}.xml";
+            var presentationDocumentationFilePath =
+                Path.Combine(AppContext.BaseDirectory, presentationDocumentationFile);
+            options.IncludeXmlComments(presentationDocumentationFilePath);
+
+            options.SwaggerDoc("v1", new OpenApiInfo { Title = "Web", Version = "v1" });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
-                app.UseDeveloperExceptionPage();
+                Name = "Authorization",
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                In = ParameterLocation.Header,
+                Description =
+                    "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\""
+            });
 
-                app.UseSwagger();
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference
+                        {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "Bearer"
+                        }
+                    },
+                    new List<string>()
+                }
+            });
+        });
 
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Web v1"));
-            }
+        services.AddTransient<ExceptionHandlingMiddleware>();
 
-            app.UseMiddleware<ExceptionHandlingMiddleware>();
+        services.AddHealthChecks()
+            .AddCheck("System", () => HealthCheckResult.Healthy())
+            .AddNpgSql(Configuration.GetConnectionString("SQLConnection")!, name: "Database");
+    }
 
-            app.UseHttpsRedirection();
 
-            app.UseRouting();
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        if (env.IsDevelopment())
+        {
+            app.UseDeveloperExceptionPage();
 
-            app.UseAuthorization();
+            app.UseSwagger();
 
-            app.UseEndpoints(endpoints => endpoints.MapControllers());
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Web v1"));
         }
+
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+        app.UseHttpsRedirection();
+
+        app.UseCors("AllowAll");
+
+        app.UseRouting();
+
+        app.UseAuthentication();
+
+        app.UseAuthorization();
+
+        app.UseEndpoints(endpoints =>
+        {
+            endpoints.MapControllers();
+            endpoints.MapHealthChecks("/api/health");
+        });
     }
 }

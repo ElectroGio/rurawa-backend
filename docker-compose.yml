@@ -1,0 +1,16 @@
+﻿services:
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: rurawa_development
+      POSTGRES_USER: rurawa_admin
+      POSTGRES_PASSWORD: S8xmcPTZX4A9!^MmPQy7
+    ports:
+      - "5433:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+
+volumes:
+  db:
+    driver: local

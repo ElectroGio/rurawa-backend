@@ -1,9 +1,8 @@
-﻿namespace Domain.Exceptions.Base
+﻿namespace Domain.Exceptions.Base;
+
+public abstract class BadRequestException : Exception
 {
-    public abstract class BadRequestException : Exception
+    protected BadRequestException(string message) : base(message)
     {
-        protected BadRequestException(string message) : base(message)
-        {
-        }
     }
 }

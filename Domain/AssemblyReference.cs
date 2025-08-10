@@ -1,6 +1,5 @@
-﻿namespace Domain
+﻿namespace Domain;
+
+public static class AssemblyReference
 {
-    public static class AssemblyReference
-    {
-    }
 }

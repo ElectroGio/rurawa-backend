@@ -1,0 +1,74 @@
+using Domain.Entities.Base;
+
+namespace Domain.Entities;
+
+public enum ActivityType
+{
+    Survey,
+    Training
+}
+
+public class Activity:DomainObject
+{
+    public string Name { get; private set; }
+    public string Description  {get; private set; }
+    // Types in Figma: Capacitación y Encuesta
+    public string Type { get; private set; }
+    public DateTime StartDate { get; private set; }
+    public DateTime EndDate { get; private set; }
+    
+    // TODO: consultar sobre cómo se maneja este apartado del Figma.
+    // public Object AdjuntarActividad  { get; private set; }
+    // public Object WorkZone  { get; private set; }
+    
+    // encargados
+    // public List<User> AssignedUsers;
+
+    public Activity()
+    {
+    }
+
+    public Activity(string name, string description, string type, DateTime startDate, DateTime endDate)
+    {
+        Name = name;
+        Description = description;
+        Type = type;
+        StartDate = startDate;
+        EndDate = endDate;
+    }
+    public void UpdateName(string newName)
+    {
+        Name = newName;
+    }
+
+  
+    public void UpdateDescription(string newDescription)
+    {
+        Description = newDescription;
+    }
+    
+    public void UpdateType(string newType)
+    {
+        Type = newType;
+    }
+    
+    public void UpdateStartDate(DateTime newStartDate)
+    {
+        if (newStartDate > EndDate)
+        {
+            throw new ArgumentException("The start date cannot be later than the end date.", nameof(newStartDate));
+        }
+
+        StartDate = newStartDate;
+    }
+    
+    public void UpdateEndDate(DateTime newEndDate)
+    {
+        if (newEndDate < StartDate)
+        {
+            throw new ArgumentException("The end date cannot be earlier than the start date.", nameof(newEndDate));
+        }
+
+        EndDate = newEndDate;
+    }
+}

@@ -5,7 +5,9 @@
       "launchBrowser": true,
       "launchUrl": "swagger",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "AWS_ACCESS_KEY_ID": "AKIAXYKJTJYMLYN3G5VY",
+        "AWS_SECRET_ACCESS_KEY": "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"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5180"

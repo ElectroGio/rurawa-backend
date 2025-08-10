@@ -1,24 +1,23 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Domain.Entities.Base
+namespace Domain.Entities.Base;
+
+public abstract class DomainObject : DomainBaseObject
 {
-    public abstract class DomainObject : DomainBaseObject
+    [Key]
+    public Guid Id { get; set; }
+
+    public override bool Equals(object? obj)
     {
-        [Key]
-        public int Id { get; set; }
-
-        public override bool Equals(object? obj)
+        if (obj is not DomainObject item)
         {
-            if (obj is not DomainObject item)
-            {
-                return false;
-            }
-            return this.Id.Equals(item.Id);
+            return false;
         }
+        return this.Id.Equals(item.Id);
+    }
 
-        public override int GetHashCode()
-        {
-            return this.Id.GetHashCode();
-        }
+    public override int GetHashCode()
+    {
+        return this.Id.GetHashCode();
     }
 }

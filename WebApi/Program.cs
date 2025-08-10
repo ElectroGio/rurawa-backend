@@ -2,9 +2,7 @@ using Infrastructure;
 
 using Microsoft.EntityFrameworkCore;
 
-using WebApi;
-
-namespace Web;
+namespace WebApi;
 
 public class Program
 {

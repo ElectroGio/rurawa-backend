@@ -6,5 +6,6 @@ public sealed record ActivityResponse(
     string Description,
     string Type,
     DateTime StartDate,
-    DateTime EndDate
+    DateTime EndDate,
+    Guid ProjectId
     );

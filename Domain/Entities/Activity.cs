@@ -16,6 +16,8 @@ public class Activity:DomainObject
     public string Type { get; private set; }
     public DateTime StartDate { get; private set; }
     public DateTime EndDate { get; private set; }
+    public Guid ProjectId { get; private set; }
+    public virtual Project? Project { get; private set; }
     
     private readonly List<User> _assignedUsers = new();
     public IReadOnlyCollection<User> AssignedUsers => _assignedUsers.AsReadOnly();
@@ -28,13 +30,14 @@ public class Activity:DomainObject
     {
     }
 
-    public Activity(string name, string description, string type, DateTime startDate, DateTime endDate)
+    public Activity(string name, string description, string type, DateTime startDate, DateTime endDate, Guid projectId)
     {
         Name = name;
         Description = description;
         Type = type;
         StartDate = startDate;
         EndDate = endDate;
+        ProjectId = projectId;
     }
     public void UpdateName(string newName)
     {

@@ -25,7 +25,8 @@ internal class CreateActivityCommandHandler: ICommandHandler<CreateActivityComma
             request.Description,
             request.Type,
             request.StartDate, 
-            request.EndDate);
+            request.EndDate,
+            request.ProjectId);
         
         // 2. Adds the project to the repository using the provided abstraction.
         await _activityRepository.AddAsync(activity);

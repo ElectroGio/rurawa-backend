@@ -15,6 +15,13 @@ public class ActivityConfiguration: IEntityTypeConfiguration<Activity>
         builder.Property(project => project.StartDate).HasColumnType("date").IsRequired();
         builder.Property(project => project.EndDate).HasColumnType("date").IsRequired();
         builder.Property(project => project.Type ).IsRequired();
+        
+        // Foreign key relationship with Project
+        builder.HasOne(a => a.Project)
+            .WithMany()
+            .HasForeignKey(a => a.ProjectId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired();
 
         builder.HasMany(a => a.AssignedUsers)
             .WithMany(u => u.Activities)

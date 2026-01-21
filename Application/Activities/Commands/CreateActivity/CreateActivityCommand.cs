@@ -7,5 +7,6 @@ public record CreateActivityCommand(
     string Description,
     string Type,
     DateTime StartDate,
-    DateTime EndDate
+    DateTime EndDate,
+    Guid ProjectId
 ) : ICommand<Guid>;

@@ -7,6 +7,5 @@ public sealed record GroupWithUsersResponse(
     string Name,
     string? Description,
     Guid CompanyId,
-    List<UserResponse> Users,
-    DateTime CreatedAt
+    List<UserResponse> Users
 );

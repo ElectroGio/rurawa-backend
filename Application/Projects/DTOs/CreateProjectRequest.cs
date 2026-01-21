@@ -7,6 +7,7 @@ public sealed record CreateProjectRequest(
     DateTime StartDate,
     DateTime EndDate,
     Guid ManagerId,
+    Guid CompanyId,
     string ImageUrl,
     string State
 );

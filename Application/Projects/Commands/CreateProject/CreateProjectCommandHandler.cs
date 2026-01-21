@@ -28,7 +28,9 @@ internal sealed class CreateProjectCommandHandler : ICommandHandler<CreateProjec
             request.StartDate, 
             request.EndDate,
             request.ManagerId,
-            request.ImageUrl, request.State);
+            request.CompanyId,
+            request.ImageUrl, 
+            request.State);
         
         // 2. Adds the project to the repository using the provided abstraction.
         await _projectRepository.AddAsync(project);

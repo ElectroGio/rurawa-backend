@@ -6,6 +6,7 @@ using Application.Activities.Commands.UpdateActivity;
 using Application.Activities.DTOs;
 using Application.Activities.Queries.GetActivities;
 using Application.Activities.Queries.GetActivityById;
+using Application.Activities.Queries.GetActivitiesByProjectId;
 using Application.Common.Models;
 using Application.Projects.Commands.CreateProject;
 using Application.Projects.DTOs;
@@ -41,6 +42,22 @@ public class ActivitiesController: ApiController
         var permission = await Sender.Send(query, cancellationToken);
         // 3. Return 200 response with the retrieved data.
         return Ok(permission);
+    }
+    
+    /// <summary>
+    /// Gets all activities for a specific project.
+    /// </summary>
+    /// <param name="projectId">The project identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A list of activities for the specified project.</returns>
+    [Authorize]
+    [HttpGet("project/{projectId}")]
+    [ProducesResponseType(typeof(List<ActivityResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetActivitiesByProjectIdAsync(Guid projectId, CancellationToken cancellationToken)
+    {
+        var query = new GetActivitiesByProjectIdQuery(projectId);
+        var activities = await Sender.Send(query, cancellationToken);
+        return Ok(activities);
     }
     
     /// <summary>

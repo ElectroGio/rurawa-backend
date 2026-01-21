@@ -26,6 +26,7 @@ public class GetProjectByIdHandler : IQueryHandler<GetProjectByIdQuery, ProjectR
         ""StartDate"", 
         ""EndDate"", 
         ""ManagerId"", 
+        ""CompanyId"",
         ""ImageUrl"", 
         ""State""
         FROM ""Projects""

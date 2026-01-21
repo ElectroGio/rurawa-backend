@@ -15,6 +15,7 @@ public class Project:DomainObject
     [DataType(DataType.Date)]
     public DateTime EndDate { get; private set; }
     public Guid ManagerId {get; private set;}
+    public Guid CompanyId {get; private set;}
     public string ImageUrl {get; private set;}
     public string State {get; private set;}
 
@@ -22,7 +23,7 @@ public class Project:DomainObject
     {
     }
 
-    public Project(string name, string description, string location, DateTime startDate, DateTime endDate, Guid managerId, string imageUrl, string state)
+    public Project(string name, string description, string location, DateTime startDate, DateTime endDate, Guid managerId, Guid companyId, string imageUrl, string state)
     {
         Name = name;
         Description = description;
@@ -30,6 +31,7 @@ public class Project:DomainObject
         StartDate = startDate;
         EndDate = endDate;
         ManagerId = managerId;
+        CompanyId = companyId;
         ImageUrl = imageUrl;
         State = state;
     }

@@ -9,5 +9,6 @@ public record CreateProjectCommand(
     DateTime StartDate,
     DateTime EndDate,
     Guid ManagerId,
+    Guid CompanyId,
     string ImageUrl,
     string State) : ICommand<Guid>;

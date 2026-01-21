@@ -8,6 +8,7 @@ public sealed record ProjectResponse(
     DateTime StartDate,
     DateTime EndDate,
     Guid ManagerId,
+    Guid CompanyId,
     string ImageUrl,
     string State
 )

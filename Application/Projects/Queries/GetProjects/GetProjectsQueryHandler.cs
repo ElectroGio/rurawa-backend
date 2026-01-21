@@ -27,6 +27,7 @@ public class GetProjectsQueryHandler : IQueryHandler<GetProjectsQuery, Paginated
             ""StartDate"", 
             ""EndDate"", 
             ""ManagerId"", 
+            ""CompanyId"",
             ""ImageUrl"", 
             ""State""
             FROM ""Projects""

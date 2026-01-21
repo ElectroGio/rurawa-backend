@@ -1,4 +1,5 @@
-﻿using Application.Behaviors;
+﻿using System.Text;
+using Application.Behaviors;
 using FluentValidation;
 using Infrastructure;
 using MediatR;
@@ -30,12 +31,17 @@ public class Startup(IConfiguration configuration)
         services.AddMvc(options => { options.SuppressAsyncSuffixInActionNames = false; });
 
         var applicationAssembly = typeof(Application.AssemblyReference).Assembly;
-        services.AddMediatR(applicationAssembly);
+        var infrastructureAssembly = typeof(Infrastructure.AssemblyReference).Assembly;
+        services.AddMediatR(applicationAssembly, infrastructureAssembly);
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddValidatorsFromAssembly(applicationAssembly);
 
         services.AddInfrastructure(Configuration);
 
+        // Configure JWT Authentication
+        var jwtSettings = Configuration.GetSection("JwtSettings");
+        var secretKey = jwtSettings["Secret"];
+        
         services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -43,25 +49,31 @@ public class Startup(IConfiguration configuration)
             })
             .AddJwtBearer(options =>
             {
-                options.Authority =
-                    $"https://cognito-idp.{Configuration["Cognito:Region"]}.amazonaws.com/{Configuration["Cognito:UserPoolId"]}";
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
-                    ValidIssuer =
-                        $"https://cognito-idp.{Configuration["Cognito:Region"]}.amazonaws.com/{Configuration["Cognito:UserPoolId"]}",
-                    ValidateAudience = false,
-                    // ValidAudience = Configuration["Cognito:ClientId"],
+                    ValidIssuer = jwtSettings["Issuer"],
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings["Audience"],
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    // IssuerSigningKeyResolver = (s, securityToken, identifier, parameters) =>
-                    // {
-                    //     var json = new WebClient().DownloadString(parameters.ValidIssuer + "/.well-known/jwks.json");
-                    //     var keys = JsonConvert.DeserializeObject<JsonWebKeySet>(json).Keys;
-                    //     return (IEnumerable<SecurityKey>)keys;
-                    // },
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!)),
+                    ClockSkew = TimeSpan.Zero
                 };
             });
+
+        // Configure Authorization with Permissions
+        services.AddAuthorization(options =>
+        {
+            // Add permission-based policies
+            options.AddPolicy("Permission:CanAccessAdminPanel", policy =>
+                policy.Requirements.Add(new WebApi.Authorization.PermissionRequirement("CanAccessAdminPanel")));
+            
+            options.AddPolicy("Permission:CanManageUsers", policy =>
+                policy.Requirements.Add(new WebApi.Authorization.PermissionRequirement("CanManageUsers")));
+        });
+
+        services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, WebApi.Authorization.PermissionHandler>();
 
         services.AddSwaggerGen(options =>
         {
@@ -70,7 +82,7 @@ public class Startup(IConfiguration configuration)
                 Path.Combine(AppContext.BaseDirectory, presentationDocumentationFile);
             options.IncludeXmlComments(presentationDocumentationFilePath);
 
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "Web", Version = "v1" });
+            options.SwaggerDoc("v1", new OpenApiInfo { Title = "Rurawa API", Version = "v1" });
 
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {

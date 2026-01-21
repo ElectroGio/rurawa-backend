@@ -9,6 +9,8 @@ namespace Infrastructure.Repositories;
 public abstract class Repository<TEntity> : IRepository<TEntity> where TEntity : DomainObject
 {
     private readonly ApplicationDbContext _context;
+    
+    protected ApplicationDbContext DbContext => _context;
 
     public Repository(ApplicationDbContext context)
     {

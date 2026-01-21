@@ -1,5 +1,4 @@
 ﻿using System.Data;
-using Amazon.CognitoIdentityProvider;
 using Application.Abstractions.Providers;
 using Application.Abstractions.Services;
 using Application.Interfaces;
@@ -9,6 +8,7 @@ using Infrastructure.Identity;
 using Infrastructure.Messaging.Email;
 using Infrastructure.Messaging.Sms;
 using Infrastructure.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,14 +35,38 @@ public static class DependencyInjection
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
-        services.AddScoped<IActivityRepository,ActivityRepository>();
+        services.AddScoped<IActivityRepository, ActivityRepository>();
 
-        var awsOptions = configuration.GetAWSOptions();
-        services.AddDefaultAWSOptions(awsOptions);
-        services.AddAWSService<IAmazonCognitoIdentityProvider>();
+        // Configure Identity
+        services.AddIdentityCore<ApplicationUser>(options =>
+        {
+            // Password settings
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = true;
+            options.Password.RequireNonAlphanumeric = true;
+            options.Password.RequiredLength = 8;
 
-        services.AddScoped<ICognitoService, CognitoService>();
+            // Lockout settings
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.AllowedForNewUsers = true;
+
+            // User settings
+            options.User.RequireUniqueEmail = true;
+        })
+        .AddRoles<ApplicationRole>()
+        .AddEntityFrameworkStores<ApplicationDbContext>();
+
+        // JWT Service
+        services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
+        services.AddScoped<IJwtService, JwtService>();
         
+        // SMS Settings and Services
+        services.Configure<SmsSettings>(configuration.GetSection("SmsSettings"));
+        services.AddScoped<ISmsVerificationService, SmsVerificationService>();
+        
+        // Mail Settings and Services
         services.Configure<MailSettings>(c => configuration.GetSection("MailSettings").Bind(c));
         services.AddScoped<ISmtpProvider, SmtpProvider>();
         services.AddScoped<IMailService, MailService>();

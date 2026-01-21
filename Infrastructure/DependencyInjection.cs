@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
+        services.AddScoped<IGroupRepository, GroupRepository>();
 
         // Configure Identity
         services.AddIdentityCore<ApplicationUser>(options =>

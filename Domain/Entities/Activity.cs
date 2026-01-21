@@ -17,12 +17,12 @@ public class Activity:DomainObject
     public DateTime StartDate { get; private set; }
     public DateTime EndDate { get; private set; }
     
+    private readonly List<User> _assignedUsers = new();
+    public IReadOnlyCollection<User> AssignedUsers => _assignedUsers.AsReadOnly();
+    
     // TODO: consultar sobre cómo se maneja este apartado del Figma.
     // public Object AdjuntarActividad  { get; private set; }
     // public Object WorkZone  { get; private set; }
-    
-    // encargados
-    // public List<User> AssignedUsers;
 
     public Activity()
     {
@@ -70,5 +70,18 @@ public class Activity:DomainObject
         }
 
         EndDate = newEndDate;
+    }
+    
+    public void AssignUser(User user)
+    {
+        if (!_assignedUsers.Contains(user))
+        {
+            _assignedUsers.Add(user);
+        }
+    }
+
+    public void UnassignUser(User user)
+    {
+        _assignedUsers.Remove(user);
     }
 }

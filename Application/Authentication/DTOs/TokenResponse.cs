@@ -2,5 +2,9 @@
 
 public sealed record TokenResponse(
     string AccessToken,
-    string RefreshToken
+    string RefreshToken,
+    string UserId,
+    string Email,
+    string[] Roles,
+    string? CompanyId
 );

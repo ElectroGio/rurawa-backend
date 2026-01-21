@@ -44,6 +44,13 @@ public class RefreshTokenCommandHandler : ICommandHandler<RefreshTokenCommand, T
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
         await _userManager.UpdateAsync(user);
 
-        return new TokenResponse(newAccessToken, newRefreshToken);
+        return new TokenResponse(
+            newAccessToken,
+            newRefreshToken,
+            user.Id.ToString(),
+            user.Email!,
+            roles.ToArray(),
+            null
+        );
     }
 }

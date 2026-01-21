@@ -15,6 +15,19 @@ public class ActivityConfiguration: IEntityTypeConfiguration<Activity>
         builder.Property(project => project.StartDate).HasColumnType("date").IsRequired();
         builder.Property(project => project.EndDate).HasColumnType("date").IsRequired();
         builder.Property(project => project.Type ).IsRequired();
+
+        builder.HasMany(a => a.AssignedUsers)
+            .WithMany(u => u.Activities)
+            .UsingEntity<Dictionary<string, object>>(
+                "UserActivity",
+                j => j.HasOne<User>().WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade),
+                j => j.HasOne<Activity>().WithMany().HasForeignKey("ActivityId").OnDelete(DeleteBehavior.Cascade),
+                j =>
+                {
+                    j.ToTable("UserActivities");
+                    j.HasKey("UserId", "ActivityId");
+                }
+            );
     }
     
 }

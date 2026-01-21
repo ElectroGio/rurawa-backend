@@ -110,7 +110,8 @@ public class RegisterCommandHandler : ICommandHandler<RegisterCommand, AuthRespo
             identityUser.Id,
             identityUser.Email!,
             roles.ToList(),
-            false // Phone not verified yet
+            false, // Phone not verified yet
+            domainUser.CompanyId
         );
     }
 }

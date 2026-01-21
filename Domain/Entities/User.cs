@@ -20,6 +20,8 @@ public class User : DomainObject
 {
     private readonly List<Email> _emails = new();
     private readonly List<Role> _roles = new();
+    private readonly List<Group> _groups = new();
+    private readonly List<Activity> _activities = new();
 
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
@@ -38,6 +40,8 @@ public class User : DomainObject
 
     public IReadOnlyCollection<Email> Emails => _emails.AsReadOnly();
     public IReadOnlyCollection<Role> Roles => _roles.AsReadOnly();
+    public IReadOnlyCollection<Group> Groups => _groups.AsReadOnly();
+    public IReadOnlyCollection<Activity> Activities => _activities.AsReadOnly();
 
     private User()
     {
@@ -106,6 +110,32 @@ public class User : DomainObject
     public void RemoveRole(Role role)
     {
         _roles.Remove(role);
+    }
+
+    public void AddGroup(Group group)
+    {
+        if (!_groups.Contains(group))
+        {
+            _groups.Add(group);
+        }
+    }
+
+    public void RemoveGroup(Group group)
+    {
+        _groups.Remove(group);
+    }
+
+    public void AddActivity(Activity activity)
+    {
+        if (!_activities.Contains(activity))
+        {
+            _activities.Add(activity);
+        }
+    }
+
+    public void RemoveActivity(Activity activity)
+    {
+        _activities.Remove(activity);
     }
 
     public void UpdateProfession(string profession)

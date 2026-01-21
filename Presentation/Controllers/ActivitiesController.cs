@@ -1,5 +1,7 @@
+using Application.Activities.Commands.AssignUserToActivity;
 using Application.Activities.Commands.CreateActivity;
 using Application.Activities.Commands.DeleteActivity;
+using Application.Activities.Commands.UnassignUserFromActivity;
 using Application.Activities.Commands.UpdateActivity;
 using Application.Activities.DTOs;
 using Application.Activities.Queries.GetActivities;
@@ -127,5 +129,47 @@ public class ActivitiesController: ApiController
         
         var permissionId = await Sender.Send(command, cancellationToken);
         return Ok(permissionId);
+    }
+    
+    /// <summary>
+    /// Assigns a user to an activity.
+    /// </summary>
+    /// <param name="id">The activity identifier.</param>
+    /// <param name="userId">The user identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [Authorize]
+    [HttpPost("{id}/users/{userId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AssignUserToActivityAsync(
+        Guid id,
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new AssignUserToActivityCommand(id, userId);
+        await Sender.Send(command, cancellationToken);
+        return Ok();
+    }
+    
+    /// <summary>
+    /// Unassigns a user from an activity.
+    /// </summary>
+    /// <param name="id">The activity identifier.</param>
+    /// <param name="userId">The user identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [Authorize]
+    [HttpDelete("{id}/users/{userId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UnassignUserFromActivityAsync(
+        Guid id,
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new UnassignUserFromActivityCommand(id, userId);
+        await Sender.Send(command, cancellationToken);
+        return Ok();
     }
 }

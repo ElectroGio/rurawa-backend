@@ -6,5 +6,6 @@ public sealed record AuthResponse(
     Guid UserId,
     string Email,
     List<string> Roles,
-    bool IsPhoneVerified
+    bool IsPhoneVerified,
+    Guid? CompanyId
 );

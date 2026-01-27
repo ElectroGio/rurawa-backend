@@ -17,8 +17,10 @@ internal sealed class GetGroupByIdQueryHandler : IQueryHandler<GetGroupByIdQuery
 
     public async Task<GroupWithUsersResponse> Handle(GetGroupByIdQuery request, CancellationToken cancellationToken)
     {
-        var group = await _groupRepository.GetByIdAsync(request.GroupId);
-        
+        var groupQuery = await _groupRepository.GetAsync(x => x.Id == request.GroupId, x=> x.Users);
+
+        var group = groupQuery.FirstOrDefault();
+
         if (group == null)
         {
             throw new InvalidOperationException($"Group with ID '{request.GroupId}' not found.");

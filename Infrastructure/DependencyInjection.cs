@@ -40,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<IWorkZoneRepository, WorkZoneRepository>();
         services.AddScoped<IProjectTeamMemberRepository, ProjectTeamMemberRepository>();
         services.AddScoped<IWorkRouteRepository, WorkRouteRepository>();
+        services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
 
         // Configure Identity
         services.AddIdentityCore<ApplicationUser>(options =>

@@ -14,6 +14,7 @@ public sealed class GroupRepository : Repository<Group>, IGroupRepository
     {
         return await DbContext.Set<Group>()
             .Where(g => g.CompanyId == companyId)
+            .Include(g=> g.Users)
             .ToListAsync(cancellationToken);
     }
 

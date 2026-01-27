@@ -11,11 +11,11 @@ public sealed class UserResponse
     public Guid CompanyId { get; init; }
     public string PhoneNumber { get; init; }
     public string CountryCode { get; init; }
-    public string BloodType { get; init; }
-    public string City { get; init; }
-    public DateTime DateOfBirth { get; init; }
-    public string Profession { get; init; }
-    public string State { get; init; }
+    public string? BloodType { get; init; }
+    public string? City { get; init; }
+    public DateOnly? DateOfBirth { get; init; }
+    public string? Profession { get; init; }
+    public string? State { get; init; }
     
     public UserResponse() { }
 }

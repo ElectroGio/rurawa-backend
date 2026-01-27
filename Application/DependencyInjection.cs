@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-
+using Application.Questionnaires.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application;
@@ -10,6 +10,7 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
         services.AddValidatorsFromAssembly(assembly);
+        services.AddScoped<IQuestionnaireExportService, QuestionnaireExportService>();
         return services;
     }
 }
